@@ -1,16 +1,9 @@
-# whatsapp_dart
+# WhatsApp-Style Flutter Demo
 
-A new Flutter project.
+**Type:** Practice · interface replica
 
-## Getting Started
+An independent Flutter UI exercise inspired by a messaging app. It includes tabbed navigation, search and sample screens.
 
-This project is a starting point for a Flutter application.
+## Where to start
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Start with [lib/main.dart](lib/main.dart). It is not affiliated with WhatsApp and is not a live messaging service.
