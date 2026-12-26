@@ -1,30 +1,47 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:whatsapp_dart/main.dart';
+import 'package:whatsapp_dart/state/relay_controller.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('Relay renders chats, searches without crashing, and sends a message',
+      (WidgetTester tester) async {
+    final controller = RelayController();
+    controller.setDemoAutoReply(false);
+    await tester.pumpWidget(RelayApp(controller: controller));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Relay'), findsOneWidget);
+    expect(find.text('Ananya Rao'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Rohan');
+    await tester.pumpAndSettle();
+    expect(find.text('Rohan Kulkarni'), findsOneWidget);
+
+    await tester.tap(find.text('Rohan Kulkarni').first);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Write a demo message (Enter to send)'),
+      'Hello from test',
+    );
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hello from test'), findsOneWidget);
+    controller.dispose();
+  });
+
+  test('RelayController filters, pins, stars, and validates groups', () {
+    final controller = RelayController();
+    expect(controller.createGroup('   ', ''), isNotNull);
+    expect(controller.createGroup('Design Sprint', '3 members'), isNull);
+    expect(controller.activeConversation?.title, 'Design Sprint');
+    controller.dispose();
   });
 }

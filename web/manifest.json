@@ -1,12 +1,12 @@
 {
-    "name": "whatsapp_dart",
-    "short_name": "whatsapp_dart",
+    "name": "Relay — Messaging UI Demo",
+    "short_name": "Relay",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F1F5F9",
+    "theme_color": "#0E7490",
+    "description": "Independent Flutter messaging UI practice project with local demo conversations. Not affiliated with WhatsApp.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -1,234 +1,396 @@
 import 'package:flutter/material.dart';
 
+import 'screens/chats_view.dart';
+import 'screens/secondary_views.dart';
+import 'state/relay_controller.dart';
+
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const RelayApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class RelayApp extends StatefulWidget {
+  const RelayApp({super.key, this.controller});
+
+  final RelayController? controller;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'WhatsApp Demo',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: const MyHomePage(),
+  State<RelayApp> createState() => _RelayAppState();
+}
+
+class _RelayAppState extends State<RelayApp> {
+  late final RelayController _controller;
+  late final bool _ownsController;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ?? RelayController();
+    _controller.loadState();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsController) {
+      _controller.dispose();
+    }
+    super.dispose();
+  }
+
+  ThemeData _buildTheme(Brightness brightness) {
+    final bool isDark = brightness == Brightness.dark;
+    const Color seed = Color(0xFF0E7490);
+    final ColorScheme scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: brightness,
+      primary: isDark ? const Color(0xFF22D3EE) : seed,
+      surface: isDark ? const Color(0xFF111827) : const Color(0xFFFFFFFF),
+    ).copyWith(
+      surfaceContainerLow:
+          isDark ? const Color(0xFF0B1120) : const Color(0xFFF1F5F9),
+      outlineVariant:
+          isDark ? const Color(0xFF243044) : const Color(0xFFE2E8F0),
     );
-  }
-}
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key});
-
-  @override
-  _MyHomePageState createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  String _searchQuery = '';
-
-  void _updateSearchQuery(String newQuery) {
-    setState(() {
-      _searchQuery = newQuery;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.search),
-              onPressed: () {
-                showSearch(
-                  context: context,
-                  delegate: ChatSearchDelegate(_updateSearchQuery),
-                );
-              },
-            ),
-            PopupMenuButton(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              itemBuilder: (context) {
-                return [
-                  const PopupMenuItem(child: Text('New Group')),
-                  const PopupMenuItem(child: Text('New Broadcast')),
-                  const PopupMenuItem(child: Text('Linked Devices')),
-                  const PopupMenuItem(child: Text('Starred Messages')),
-                  const PopupMenuItem(child: Text('Settings')),
-                ];
-              },
-            ),
-          ],
-          backgroundColor: const Color(0xff128C7E),
-          title: const Text('WhatsApp'),
-          bottom: const TabBar(
-            indicatorSize: TabBarIndicatorSize.label,
-            indicatorColor: Color(0xff128C7E),
-            tabs: [
-              Tab(
-                icon: Icon(Icons.camera_alt_rounded),
-                text: 'Camera',
-              ),
-              Tab(
-                icon: Icon(Icons.chat),
-                text: 'Chats',
-              ),
-              Tab(
-                icon: Icon(Icons.circle_outlined),
-                text: 'Status',
-              ),
-              Tab(
-                icon: Icon(Icons.call_sharp),
-                text: 'Calls',
-              ),
-            ],
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.black38,
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            const Center(child: Text('This feature is coming soon')),
-            ChatsTab(searchQuery: _searchQuery),
-            const Center(child: Text('Status feature is coming soon')),
-            const Center(child: Text('Call feature is coming soon')),
-          ],
-        ),
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: scheme.surfaceContainerLow,
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
       ),
-    );
-  }
-}
-
-class ChatSearchDelegate extends SearchDelegate {
-  final Function(String) updateSearchQuery;
-
-  ChatSearchDelegate(this.updateSearchQuery);
-
-  @override
-  List<Widget>? buildActions(BuildContext context) {
-    return [
-      IconButton(
-        icon: const Icon(Icons.clear),
-        onPressed: () {
-          query = '';
-          updateSearchQuery(query);
-        },
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor:
+            isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+        indicatorColor: seed.withValues(alpha: isDark ? 0.3 : 0.14),
       ),
-    ];
-  }
-
-  @override
-  Widget? buildLeading(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.arrow_back),
-      onPressed: () {
-        close(context, null);
-      },
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surface,
+        indicatorColor: seed.withValues(alpha: isDark ? 0.3 : 0.14),
+      ),
     );
   }
 
   @override
-  Widget buildResults(BuildContext context) {
-    // Update the search query without calling setState
-    updateSearchQuery(query);
-    return Container(); // Replace with your search results widget
-  }
-
-  @override
-  Widget buildSuggestions(BuildContext context) {
-    // Update the search query without calling setState
-    updateSearchQuery(query);
-    return Container(); // Replace with your suggestions widget
-  }
-}
-
-
-class ChatsTab extends StatelessWidget {
-  final String searchQuery;
-
-  const ChatsTab({super.key, required this.searchQuery});
-
-  @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> chats = [
-      {"title": "PM Garu", "message": "Good morning Modiji", "seen": Colors.blue, "image": "assets/Modi.jpg"},
-      {"title": "Jeff Bezos", "message": "Wish I had given AMZN to you!", "seen": Colors.blue, "image": "assets/Bezos.jpg"},
-      {"title": "Bill Gates", "message": "How were places in India", "seen": Colors.black38, "image": "assets/Billgates.png"},
-      {"title": "Jack Ma", "message": "Babu Alibaba Ela undhi.", "seen": Colors.blue, "image": "assets/Jack.jpg"},
-      {"title": "XI Jinping", "message": "Gabbilalu tindam Aapeyyi bro!", "seen": Colors.black38, "image": "assets/Jinping.jpg"},
-      {"title": "Mark Zuckerberg", "message": "Will Meet Again with Meta Relaunch.", "seen": Colors.blue, "image": "assets/Mark.png"},
-      {"title": "Musk Mama", "message": "India ki Eppudu vastav bro.", "seen": Colors.black38, "image": "assets/Musk.jpg"},
-      {"title": "Satya Uncle", "message": "Windows jagaratha uncle.", "seen": Colors.blue, "image": "assets/Nadella.jpg"},
-      {"title": "Russia PM Bolte", "message": "Endhuku bro Antha rakthapatham.", "seen": Colors.black38, "image": "assets/Putin.png"},
-      {"title": "Google Sundar", "message": "Mastaru Nalamaa irukkingraar ka?", "seen": Colors.blue, "image": "assets/Sundar.png"},
-      {"title": "🍎 CEO", "message": "Em sadistav bro antha rates tho?", "seen": Colors.black38, "image": "assets/Tim.jpg"},
-      {"title": "Trumpu", "message": "Urgent ga president ayyipo mava!", "seen": Colors.blue, "image": "assets/Trump.png"},
-    ];
-
-    final filteredChats = chats.where((chat) {
-      return chat['title'].toLowerCase().contains(searchQuery.toLowerCase());
-    }).toList();
-
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: ListView(
-          children: filteredChats.map((chat) {
-            return SingleChatWidget(
-              chatTitle: chat['title'],
-              chatMessage: chat['message'],
-              seenStatusColor: chat['seen'],
-              imageUrl: chat['image'],
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-}
-
-class SingleChatWidget extends StatelessWidget {
-  final String chatTitle;
-  final String chatMessage;
-  final Color seenStatusColor;
-  final String imageUrl;
-
-  const SingleChatWidget({
-    super.key,
-    required this.chatTitle,
-    required this.chatMessage,
-    required this.seenStatusColor,
-    required this.imageUrl,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundImage: AssetImage(imageUrl),
-      ),
-      title: Text(chatTitle),
-      subtitle: Text(chatMessage),
-      trailing: Icon(
-        Icons.done_all,
-        color: seenStatusColor,
-      ),
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Clicked on $chatTitle'),
-            duration: const Duration(seconds: 1),
-          ),
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Relay — Messaging UI Demo',
+          theme: _buildTheme(Brightness.light),
+          darkTheme: _buildTheme(Brightness.dark),
+          themeMode: _controller.themeMode,
+          home: RelayShell(controller: _controller),
         );
       },
+    );
+  }
+}
+
+class RelayShell extends StatefulWidget {
+  const RelayShell({super.key, required this.controller});
+
+  final RelayController controller;
+
+  @override
+  State<RelayShell> createState() => _RelayShellState();
+}
+
+class _RelayShellState extends State<RelayShell> {
+  int _section = 0;
+
+  Future<void> _showNewGroupDialog() async {
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => _NewGroupDialog(
+        onCreate: widget.controller.createGroup,
+      ),
+    );
+    if (created == true && mounted) {
+      setState(() => _section = 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final bool isWide = MediaQuery.sizeOf(context).width >= 840;
+    final int unread = widget.controller.totalUnreadCount;
+    final bool isDark = widget.controller.themeMode == ThemeMode.dark;
+
+    Widget buildBody() {
+      return switch (_section) {
+        0 => ChatsView(
+            controller: widget.controller,
+            isSplitPane: isWide,
+            onOpenNewGroup: _showNewGroupDialog,
+          ),
+        1 => UpdatesView(controller: widget.controller),
+        2 => CallsView(controller: widget.controller),
+        3 => StarredView(
+            controller: widget.controller,
+            onJumpToChat: (id) {
+              widget.controller.selectConversation(id);
+              setState(() => _section = 0);
+            },
+          ),
+        4 => MediaView(controller: widget.controller),
+        _ => SettingsView(controller: widget.controller),
+      };
+    }
+
+    final desktopDestinations = [
+      NavigationRailDestination(
+        icon: Badge(
+          isLabelVisible: unread > 0,
+          label: Text('$unread'),
+          child: const Icon(Icons.chat_bubble_outline_rounded),
+        ),
+        selectedIcon: Badge(
+          isLabelVisible: unread > 0,
+          label: Text('$unread'),
+          child: const Icon(Icons.chat_bubble_rounded),
+        ),
+        label: const Text('Chats'),
+      ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.donut_large_outlined),
+        selectedIcon: Icon(Icons.donut_large_rounded),
+        label: Text('Updates'),
+      ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.call_outlined),
+        selectedIcon: Icon(Icons.call_rounded),
+        label: Text('Calls'),
+      ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.star_outline_rounded),
+        selectedIcon: Icon(Icons.star_rounded),
+        label: Text('Starred'),
+      ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.perm_media_outlined),
+        selectedIcon: Icon(Icons.perm_media_rounded),
+        label: Text('Media'),
+      ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.settings_outlined),
+        selectedIcon: Icon(Icons.settings_rounded),
+        label: Text('Settings'),
+      ),
+    ];
+
+    // Mobile bottom bar uses top 5 primary destinations (Settings in AppBar).
+    final mobileIndex = _section.clamp(0, 4);
+
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 16,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0E7490),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.forum_rounded,
+                size: 16,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'Relay',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: colors.outlineVariant),
+              ),
+              child: Text(
+                'DEMO UI',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: colors.outlineVariant),
+        ),
+        actions: [
+          IconButton(
+            tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+            onPressed: widget.controller.toggleThemeMode,
+            icon: Icon(
+              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            ),
+          ),
+          if (!isWide)
+            IconButton(
+              tooltip: 'Settings & Disclaimer',
+              onPressed: () => setState(() => _section = 5),
+              icon: const Icon(Icons.settings_outlined),
+            ),
+          const SizedBox(width: 6),
+        ],
+      ),
+      body: isWide
+          ? Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _section,
+                  onDestinationSelected: (i) => setState(() => _section = i),
+                  labelType: NavigationRailLabelType.all,
+                  destinations: desktopDestinations,
+                ),
+                VerticalDivider(width: 1, color: colors.outlineVariant),
+                Expanded(child: buildBody()),
+              ],
+            )
+          : buildBody(),
+      bottomNavigationBar: isWide ||
+              (_section == 0 && widget.controller.activeConversation != null)
+          ? null
+          : NavigationBar(
+              selectedIndex: mobileIndex,
+              onDestinationSelected: (i) => setState(() => _section = i),
+              destinations: [
+                NavigationDestination(
+                  icon: Badge(
+                    isLabelVisible: unread > 0,
+                    label: Text('$unread'),
+                    child: const Icon(Icons.chat_bubble_outline_rounded),
+                  ),
+                  selectedIcon: const Icon(Icons.chat_bubble_rounded),
+                  label: 'Chats',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.donut_large_outlined),
+                  selectedIcon: Icon(Icons.donut_large_rounded),
+                  label: 'Updates',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.call_outlined),
+                  selectedIcon: Icon(Icons.call_rounded),
+                  label: 'Calls',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.star_outline_rounded),
+                  selectedIcon: Icon(Icons.star_rounded),
+                  label: 'Starred',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.perm_media_outlined),
+                  selectedIcon: Icon(Icons.perm_media_rounded),
+                  label: 'Media',
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _NewGroupDialog extends StatefulWidget {
+  const _NewGroupDialog({required this.onCreate});
+
+  final String? Function(String name, String membersNote) onCreate;
+
+  @override
+  State<_NewGroupDialog> createState() => _NewGroupDialogState();
+}
+
+class _NewGroupDialogState extends State<_NewGroupDialog> {
+  final TextEditingController _nameCtrl = TextEditingController();
+  final TextEditingController _membersCtrl = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _membersCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final err = widget.onCreate(_nameCtrl.text, _membersCtrl.text);
+    if (err != null) {
+      setState(() => _error = err);
+      return;
+    }
+    Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('New demo group'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _nameCtrl,
+              autofocus: true,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+              decoration: InputDecoration(
+                labelText: 'Group name',
+                hintText: 'e.g. Flutter Study Notes',
+                errorText: _error,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _membersCtrl,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              decoration: const InputDecoration(
+                labelText: 'Members note (optional)',
+                hintText: 'e.g. 3 members',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Create'),
+        ),
+      ],
     );
   }
 }
