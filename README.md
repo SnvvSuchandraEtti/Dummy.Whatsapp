@@ -49,7 +49,7 @@ lib/
   screens/secondary_views.dart Updates, Calls, Starred, Media, and Settings & Disclaimer views
 test/widget_test.dart          Widget and unit tests for search, sending, filtering, and group creation
 web/                           Flutter web entry page, manifest, and custom SVG favicon
-assets/                        Legacy images kept untouched for git history (not bundled in the upgraded UI)
+assets/                        Removed from main in this upgrade (legacy images remain recoverable via tag `original-before-upgrade`)
 screenshots/                   Real before and after screenshots at 1440px and 375px
 ```
 
@@ -92,4 +92,4 @@ The original snapshot remains preserved at Git tag `original-before-upgrade`.
 
 - On the Windows verification machine used for this upgrade, Windows Application Control blocked `impellerc.exe` (release web shader compilation) and `flutter_tester.exe` (`flutter test`). Windows desktop plugin builds also require Windows Developer Mode symlink support. `flutter analyze` passed with zero issues, `flutter build web --debug --no-wasm-dry-run` succeeded, and every screen, dialog, search flow, theme switch, and mobile viewport was verified in Chrome with zero console errors.
 - All messaging, status, and call interactions are simulated locally; no real network calls or media capture occur.
-- Legacy photo files in `assets/` remain in the repository history/directory for recoverability (unreferenced by the upgraded app and omitted from `pubspec.yaml` bundling).
+- Legacy public-figure photo files in `assets/` were removed from `main` (and `upgrade`) so they are no longer included in the repository head. They remain recoverable via the `original-before-upgrade` Git tag.
