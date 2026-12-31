@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="screenshots/hero-banner.svg" alt="Relay — Flutter Messaging UI Practice Clone" width="100%" />
+</p>
+
 # Relay (`Dummy.Whatsapp`)
 
 An independent Flutter practice messaging UI clone with split-pane desktop layout, live demo chat threads, search/filtering, and local persistence.
